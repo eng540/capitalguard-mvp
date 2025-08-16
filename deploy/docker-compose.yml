@@ -1,0 +1,49 @@
+version: 3.9
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"], interval: 5s, timeout: 5s, retries: 10 }
+
+  redis:
+    image: redis:7
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 5s, retries: 10 }
+
+  api-gateway:
+    build: { context: ../apps/api-gateway, dockerfile: ../../deploy/Dockerfile.pyservice }
+    env_file: ../ops/.env.example
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on: [db, redis, svc-recommendation, svc-execution, svc-marketdata]
+    ports: ["${GATEWAY_PORT}:8080"]
+
+  svc-recommendation:
+    build: { context: ../apps/svc-recommendation, dockerfile: ../../deploy/Dockerfile.pyservice }
+    env_file: ../ops/.env.example
+    environment:
+      - POSTGRES_HOST=db
+      - REDIS_URL=${REDIS_URL}
+    depends_on: [db, redis]
+
+  svc-execution:
+    build: { context: ../apps/svc-execution, dockerfile: ../../deploy/Dockerfile.pyservice }
+    env_file: ../ops/.env.example
+    depends_on: [redis]
+
+  svc-notifier:
+    build: { context: ../apps/svc-notifier, dockerfile: ../../deploy/Dockerfile.pyservice }
+    env_file: ../ops/.env.example
+    depends_on: [redis]
+
+  svc-marketdata:
+    build: { context: ../apps/svc-marketdata, dockerfile: ../../deploy/Dockerfile.pyservice }
+    env_file: ../ops/.env.example
+
+volumes:
+  pgdata: {}

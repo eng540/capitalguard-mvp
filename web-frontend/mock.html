@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar">
+  <meta charset="utf-8" />
+  <title>CapitalGuard Mock</title>
+  <body>
+    <h1>CapitalGuard — Mock</h1>
+    <button id="btn">Ping Health</button>
+    <pre id="out"></pre>
+    <script>
+      document.getElementById("btn").onclick = async () => {
+        const r = await fetch("/api/health");
+        document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+      }
+    </script>
+  </body>
+</html>

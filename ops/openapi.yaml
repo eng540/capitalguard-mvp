@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info: {title: CapitalGuard MVP API, version: 1.0.0}
+paths:
+  /api/health: {get: {summary: Health, responses: {"200": {description: ok}}}}
+  /api/recommendations:
+    post:
+      summary: Create Recommendation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [symbol, side, entry, tp, sl]
+              properties:
+                symbol: {type: string}
+                side: {type: string, enum: [BUY, SELL]}
+                entry: {type: number}
+                tp: {type: number}
+                sl: {type: number}
+      responses: {"201": {description: created}, "200": {description: ok}}
+  /api/execute:
+    post:
+      summary: Execute Order (Market)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [symbol, side, size_usdt]
+              properties:
+                symbol: {type: string}
+                side: {type: string, enum: [BUY, SELL]}
+                size_usdt: {type: number}
+      responses: {"200": {description: ok}, "400": {description: error}}
